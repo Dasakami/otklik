@@ -12,7 +12,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
 from feedback import services
-from feedback.models import Category
+from feedback.models import Category, Suggestion
 
 from .seed_demo import CATEGORIES
 
@@ -32,4 +32,8 @@ class Command(BaseCommand):
         User = get_user_model()
         if username and password and not User.objects.filter(username=username).exists():
             User.objects.create_superuser(username, os.environ.get("DJANGO_SUPERUSER_EMAIL", ""), password)
+        demo_password = os.environ.get("SEED_DEMO_PASSWORD")
+        if demo_password and not Suggestion.objects.exists():
+            # Демонстрационные идеи для показа; у демо-пользователей сложный пароль, а не demo12345
+            call_command("seed_demo", force=True, password=demo_password, verbosity=0)
         self.stdout.write("Сервер подготовлен.")

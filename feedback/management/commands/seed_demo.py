@@ -99,6 +99,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Удалить демо-данные и создать заново.")
         parser.add_argument("--force", action="store_true", help="Разрешить запуск при DJANGO_DEBUG=False.")
+        parser.add_argument("--password", help="Пароль демо-пользователей вместо простого (для сервера).")
     @transaction.atomic
     def handle(self, *args, **options):
         if not settings.DEBUG and not options.get("force"):
@@ -127,7 +128,7 @@ class Command(BaseCommand):
 
         users = {}
         for username, first, last, role, specialty, course, group in USERS:
-            user = User.objects.create_user(username, password=DEMO_PASSWORD, first_name=first, last_name=last,
+            user = User.objects.create_user(username, password=options.get("password") or DEMO_PASSWORD, first_name=first, last_name=last,
                                             email=f"{username}@example.org", is_staff=(role == "staff"))  # fmt: skip
             Profile.objects.filter(user=user).update(specialty=specialty, course=course, group_name=group,
                                                      email_confirmed=True)  # fmt: skip
