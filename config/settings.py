@@ -151,7 +151,9 @@ elif os.environ.get("VERCEL"):
 else:
     EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
     EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Отклик <noreply@otklik.local>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or (
+    f"Отклик <{os.environ['EMAIL_HOST_USER']}>" if os.environ.get("EMAIL_HOST_USER") else "Отклик <noreply@otklik.local>"
+)
 
 # --- Локализация -----------------------------------------------------------
 
