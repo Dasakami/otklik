@@ -36,7 +36,7 @@
       </table></div>
     </div>
     <div class="card">
-      <div class="card-head"><h3>🏆 Самые поддерживаемые идеи</h3><span class="small muted">голосов всего: {{ a.votes }}, комментариев: {{ a.comments }}</span></div>
+      <div class="card-head"><h3>Самые поддерживаемые идеи</h3><span class="small muted">голосов всего: {{ a.votes }}, комментариев: {{ a.comments }}</span></div>
       {% for s in a.top %}{% include "partials/idea.html" %}{% empty %}<div class="empty small">Нет опубликованных идей.</div>{% endfor %}
     </div>
   </div>
