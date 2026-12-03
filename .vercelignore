@@ -1,0 +1,8 @@
+.venv
+db.sqlite3
+.env
+backups
+sent_emails
+staticfiles
+__pycache__
+.ruff_cache

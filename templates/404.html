@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block content %}
+<div class="page"><div class="container"><div class="error-page">
+  <div class="error-code">404</div>
+  <h1>Страница не найдена</h1>
+  <p class="muted">Возможно, ссылка устарела или в адресе опечатка. Проверьте адрес или вернитесь к списку предложений.</p>
+  <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="{% url 'feedback:home' %}">На главную</a><a class="btn btn-secondary" href="{% url 'feedback:list' %}">Все предложения</a></div>
+</div></div></div>
+{% endblock %}

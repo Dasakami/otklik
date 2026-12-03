@@ -1,0 +1,5 @@
+<div class="card"><div class="card-head"><h3>{{ title }}</h3></div>
+  {% if rows %}<div class="table-wrap"><table class="table"><thead><tr><th>Название</th><th>Подано</th><th>Реализ.</th><th>Откл.</th></tr></thead>
+  <tbody>{% for row in rows %}<tr><td>{{ row.name }}</td><td>{{ row.total }}</td><td>{{ row.implemented }}</td><td>{{ row.rejected }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty small">Нет данных за период.</div>{% endif %}
+</div>

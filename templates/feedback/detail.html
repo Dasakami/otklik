@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load feedback_tags %}
+{% block title %}{{ suggestion.title }}{% endblock %}
+{% block content %}
+{% with s=suggestion %}
+<div class="page">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{% url 'feedback:list' %}">Идеи</a> / <a href="{{ s.category.get_absolute_url }}">{{ s.category.name }}</a></div>
+    <div class="detail-layout">
+      <div class="grid">
+        <div class="card card-body">
+          <div style="display:flex; gap:1.3rem; align-items:flex-start">
+            {% include "partials/vote.html" with big=True %}
+            <div style="flex:1">
+              <h1 style="font-size:1.9rem">{{ s.title }}</h1>
+              <div style="display:flex;gap:.5rem .9rem;flex-wrap:wrap;font-size:.88rem;color:var(--muted)">
+                <span class="cat-pill">{{ s.category.icon }} {{ s.category.name }}</span>
+                <span class="badge {{ s.status|status_class }}">{{ s.get_status_display }}</span>
+                <span>{{ s.author_display }}{% if is_moderator and s.is_anonymous and s.author %} <span class="muted">(скрыт: @{{ s.author.username }})</span>{% endif %}</span>
+                <span>{{ s.created_at|date:"d.m.Y H:i" }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="idea-body" style="margin-top:1.3rem">{{ s.body }}</div>
+          {% if s.status == "pending" %}<div class="alert alert-warning" style="margin-top:1.2rem"><span>Предложение на модерации и пока видно только вам и модераторам.</span></div>{% endif %}
+          {% if s.status == "rejected" %}<div class="alert alert-error" style="margin-top:1.2rem"><span><strong>Отклонено.</strong> {{ s.rejection_reason }}</span></div>{% endif %}
+          {% if can_edit %}<div class="btn-row" style="margin-top:1.2rem"><a class="btn btn-secondary btn-sm" href="{% url 'feedback:edit' s.pk %}">Изменить</a><a class="btn btn-ghost btn-sm" href="{% url 'feedback:delete' s.pk %}">Удалить</a></div>{% endif %}
+        </div>
+
+        <div class="card" id="comments">
+          <div class="card-head"><h2>Обсуждение ({{ comments|length }})</h2></div>
+          {% for c in comments %}
+            <div class="comment{% if c.is_official %} official{% endif %}" id="c{{ c.pk }}">
+              <span class="who">{% comment_author c s %}</span>{% if c.is_official %}<span class="official-tag">Официальный ответ</span>{% endif %}<span class="when">{{ c.created_at|date:"d.m.Y H:i" }}</span>
+              {% if c.is_hidden %}
+                <p class="muted"><em>Комментарий скрыт модератором. Причина: {{ c.hidden_reason }}</em></p>
+                {% if is_moderator %}<p class="small muted">Текст (виден только модераторам): {{ c.body }}</p>
+                  <form method="post" action="{% url 'feedback:comment_restore' c.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Вернуть комментарий</button></form>{% endif %}
+              {% else %}
+                <p>{{ c.body }}</p>
+                {% if is_moderator %}
+                  {% if c.open_reports %}<div class="alert alert-warning small"><span>Жалоб: {{ c.open_reports }}.</span>
+                    <form method="post" action="{% url 'feedback:resolve_reports' c.pk %}" style="display:flex;gap:.4rem">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}#c{{ c.pk }}"><button class="btn btn-ghost btn-sm" name="decision" value="keep">Нарушений нет</button><button class="btn btn-secondary btn-sm" name="decision" value="hide">Скрыть по жалобе</button></form></div>{% endif %}
+                  <form method="post" action="{% url 'feedback:comment_hide' c.pk %}" class="hide-form">{% csrf_token %}<input class="control control-sm" name="reason" placeholder="Причина скрытия" required minlength="5" maxlength="255"><button class="btn btn-ghost btn-sm" type="submit">Скрыть</button></form>
+                {% elif user.is_authenticated and c.author_id != user.id and not c.is_official %}
+                  <details class="report-box"><summary class="small muted">Пожаловаться</summary>
+                    <form method="post" action="{% url 'feedback:comment_report' c.pk %}" class="hide-form">{% csrf_token %}<input class="control control-sm" name="reason" placeholder="Что не так: оскорбление, спам…" required minlength="3" maxlength="255"><button class="btn btn-ghost btn-sm" type="submit">Отправить</button></form></details>
+                {% endif %}
+              {% endif %}
+            </div>
+          {% empty %}<div class="empty small">Комментариев пока нет — будьте первым.</div>{% endfor %}
+          <div class="card-body">
+            {% if user.is_authenticated and s.is_public or is_moderator %}
+              <form method="post" action="{% url 'feedback:comment' s.pk %}" novalidate>{% csrf_token %}
+                {% include "partials/form.html" with form=comment_form %}
+                <div class="btn-row"><button class="btn btn-primary" type="submit">Отправить</button>{% if is_moderator %}<label class="small" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="official" value="1" style="accent-color:var(--brand-600)"> как официальный ответ</label>{% endif %}</div>
+              </form>
+            {% elif not user.is_authenticated %}<p class="muted" style="margin:0"><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войдите</a>, чтобы комментировать и голосовать.</p>
+            {% else %}<p class="muted" style="margin:0">Комментарии откроются после публикации.</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card card-body">
+          <h3>Путь идеи</h3>
+          {% if s.status == "rejected" %}<div class="status-steps"><span class="done">Отправлено</span><span class="now" style="background:var(--danger);color:#fff">Отклонено</span></div>
+          {% else %}
+          <div class="status-steps">
+            <span class="done">Отправлено</span>
+            <span class="{% if s.status == 'published' %}now{% elif s.status != 'pending' %}done{% endif %}">Опубликовано</span>
+            <span class="{% if s.status == 'planned' %}now{% elif s.status == 'in_progress' or s.status == 'implemented' %}done{% endif %}">Запланировано</span>
+            <span class="{% if s.status == 'in_progress' %}now{% elif s.status == 'implemented' %}done{% endif %}">В работе</span>
+            <span class="{% if s.status == 'implemented' %}now{% endif %}">Реализовано</span>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if status_form and status_form.fields.status.choices %}
+        <div class="card card-body">
+          <h3>Модерация</h3>
+          <form method="post" action="{% url 'feedback:change_status' s.pk %}" novalidate>{% csrf_token %}
+            {% include "partials/form.html" with form=status_form %}
+            <button class="btn btn-primary" type="submit">Применить</button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% if merge_form %}
+        <div class="card card-body">
+          <h3>Похожие предложения</h3>
+          {% if similar %}<ul class="similar-list">{% for x in similar %}<li><a href="{{ x.get_absolute_url }}">№{{ x.pk }} {{ x.title|truncatechars:60 }}</a> <span class="small muted">· {{ x.get_status_display }} · {{ x.votes_count }} гол.</span></li>{% endfor %}</ul>
+          {% else %}<p class="small muted">Похожих по смыслу предложений не найдено.</p>{% endif %}
+          <form method="post" action="{% url 'feedback:merge' s.pk %}" novalidate>{% csrf_token %}
+            {% include "partials/form.html" with form=merge_form %}
+            <button class="btn btn-secondary btn-sm" type="submit">Объединить как дубль</button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% if s.duplicate_of %}<div class="card card-body"><h3>Объединено</h3><p class="small" style="margin:0">Это предложение объединено с <a href="{{ s.duplicate_of.get_absolute_url }}">№{{ s.duplicate_of.pk }} «{{ s.duplicate_of.title }}»</a> — поддержите его там.</p></div>{% endif %}
+
+        {% if own_suggestion and is_moderator and not user.is_superuser %}
+        <div class="card card-body"><h3>Модерация</h3><p class="small muted" style="margin:0">Это ваше предложение. Чтобы не было конфликта интересов, его модерирует другой модератор.</p></div>
+        {% endif %}
+
+        {% if history %}
+        <div class="card">
+          <div class="card-head"><h3>История статусов</h3></div>
+          <ul class="timeline">{% for h in history %}
+            <li><div class="when">{{ h.created_at|date:"d.m.Y H:i" }} · {{ h.actor|display_name }}</div>
+            <div class="what">{% if h.old_status %}{{ h.get_old_status_display }} → {% endif %}{{ h.get_new_status_display }}</div>
+            {% if h.note %}<div class="small muted">{{ h.note }}</div>{% endif %}</li>
+          {% endfor %}</ul>
+        </div>
+        {% endif %}
+
+        {% if mod_log %}
+        <div class="card">
+          <div class="card-head"><h3>Журнал модерации</h3></div>
+          <ul class="timeline">{% for m in mod_log %}
+            <li><div class="when">{{ m.created_at|date:"d.m.Y H:i" }} · {{ m.actor|display_name }}</div>
+            <div class="what">{{ m.get_action_display }}</div>
+            {% if m.note %}<div class="small muted">{{ m.note }}</div>{% endif %}</li>
+          {% endfor %}</ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

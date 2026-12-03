@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if suggestion %}Изменение предложения{% else %}Новое предложение{% endif %}{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="breadcrumbs"><a href="{% url 'feedback:list' %}">Идеи</a> / {% if suggestion %}<a href="{{ suggestion.get_absolute_url }}">{{ suggestion.title|truncatechars:40 }}</a> / Изменение{% else %}Новое предложение{% endif %}</div>
+    <div class="detail-layout">
+      <div class="card form-card wide" style="max-width:none"><div class="card-body">
+        <h1>{% if suggestion %}Изменение предложения{% else %}Предложить идею{% endif %}</h1>
+        <form method="post" novalidate data-similar="{% url 'feedback:similar' %}">{% csrf_token %}{% include "partials/form.html" %}
+          <div class="similar-box" hidden><strong>Похожие предложения уже есть.</strong> Возможно, лучше поддержать одно из них голосом:<ul></ul></div>
+          <div class="form-actions"><button class="btn btn-primary btn-lg" type="submit">{% if suggestion %}Сохранить{% else %}Отправить на модерацию{% endif %}</button><a class="btn btn-ghost" href="{% if suggestion %}{{ suggestion.get_absolute_url }}{% else %}{% url 'feedback:list' %}{% endif %}">Отмена</a></div>
+        </form>
+      </div></div>
+      <div class="card card-body">
+        <h3>Как написать хорошее предложение</h3>
+        <ul style="padding-left:1.1rem;color:var(--ink-soft)">
+          <li>Заголовок — суть идеи в одной фразе.</li>
+          <li>Опишите проблему: что сейчас неудобно?</li>
+          <li>Предложите решение и кому оно поможет.</li>
+          <li>Одна идея — одно предложение.</li>
+          <li>Сначала поищите: возможно, такую идею уже предложили — тогда просто поддержите её голосом.</li>
+        </ul>
+        <p class="small muted">Предложения проверяет модератор. Оскорбления, реклама и дубли отклоняются.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

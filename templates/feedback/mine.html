@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load feedback_tags %}
+{% block title %}Мои предложения{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="page-head">
+      <div><h1>Мои предложения</h1><p>Здесь видны все ваши идеи, включая те, что ещё на модерации.</p></div>
+      <a class="btn btn-primary" href="{% url 'feedback:create' %}">+ Новое предложение</a>
+    </div>
+    <div class="detail-layout">
+      <div class="card">
+        {% for s in suggestions %}
+          {% include "partials/idea.html" %}
+          {% if s.status == "rejected" and s.rejection_reason %}<div class="alert alert-error" style="margin:0 1.4rem 1rem"><span><strong>Причина отклонения:</strong> {{ s.rejection_reason }}</span></div>{% endif %}
+        {% empty %}
+          <div class="empty"><h3>Вы ещё ничего не предлагали</h3><p>Есть идея, как сделать лучше? Расскажите!</p><a class="btn btn-primary" href="{% url 'feedback:create' %}">Предложить идею</a></div>
+        {% endfor %}
+        {% include "partials/pagination.html" %}
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Вы поддержали</h3></div>
+        {% if voted_suggestions %}<ul class="timeline">{% for s in voted_suggestions %}<li><div class="when">{{ s.category.icon }} {{ s.category.name }} · {{ s.votes_count }} {{ s.votes_count|plural_ru:"голос,голоса,голосов" }}</div><div class="what"><a href="{{ s.get_absolute_url }}">{{ s.title }}</a></div></li>{% endfor %}</ul>
+        {% else %}<div class="empty small">Вы пока ни за что не голосовали. <a href="{% url 'feedback:list' %}">Посмотреть идеи</a></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

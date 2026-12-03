@@ -1,0 +1,58 @@
+{% load static feedback_tags %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Платформа обратной связи{% endblock %} · {{ BRAND }}</title>
+  <meta name="description" content="Предлагайте идеи, голосуйте и следите, как их воплощают.">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <a class="skip" href="#content">К содержимому</a>
+  {% with current=request.resolver_match.url_name %}
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="{% url 'feedback:home' %}"><img src="{% static 'img/logo.svg' %}" alt="">{{ BRAND }}</a>
+      <nav class="nav" aria-label="Основное меню">
+        <a href="{% url 'feedback:list' %}" {% if current == 'list' or current == 'detail' %}class="active"{% endif %}>Идеи</a>
+        {% if user.is_authenticated %}<a href="{% url 'feedback:mine' %}" {% if current == 'mine' %}class="active"{% endif %}>Мои</a>
+        <a href="{% url 'feedback:notifications' %}" {% if current == 'notifications' %}class="active"{% endif %} title="Уведомления">🔔{% if unread_count %} <span class="badge badge-gold">{{ unread_count }}</span>{% endif %}</a>{% endif %}
+        {% if is_moderator %}
+          <a href="{% url 'feedback:queue' %}" {% if current == 'queue' %}class="active"{% endif %}>Модерация{% if pending_count or reports_count %} <span class="badge badge-gold">{{ pending_count|add:reports_count }}</span>{% endif %}</a>
+          <a href="{% url 'feedback:analytics' %}" {% if current == 'analytics' or current == 'report' %}class="active"{% endif %}>Аналитика</a>
+          <a href="{% url 'feedback:categories' %}" {% if 'categor' in current %}class="active"{% endif %}>Категории</a>
+        {% endif %}
+        <a href="{% url 'api:docs' %}" {% if current == 'docs' %}class="active"{% endif %}>API</a>
+      </nav>
+      <div class="header-right">
+        <a class="btn btn-gold btn-sm" href="{% url 'feedback:create' %}">+ Предложить</a>
+        {% if user.is_authenticated %}
+          <div class="user-chip">{{ user|display_name }}<small>{% if user.is_superuser %}Администратор{% elif is_moderator %}Модератор{% elif user.is_staff %}Сотрудник{% else %}@{{ user.username }}{% endif %}</small></div>
+          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-outline-light btn-sm" type="submit">Выйти</button></form>
+        {% else %}
+          <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:login' %}">Войти</a>
+        {% endif %}
+      </div>
+      <button class="nav-toggle" type="button" aria-label="Меню" aria-expanded="false">☰</button>
+    </div>
+  </header>
+  {% endwith %}
+
+  {% if messages %}
+  <div class="container messages" role="status">
+    {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}"><span>{{ message }}</span><button type="button" class="alert-close" aria-label="Закрыть">×</button></div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <main id="content">{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div><span class="footer-brand">{{ BRAND }}</span><br>Платформа сбора обратной связи · курсовая работа, Django</div>
+      <div><a href="{% url 'feedback:list' %}">Все идеи</a> · <a href="{% url 'api:docs' %}">REST API</a>{% if user.is_staff %} · <a href="{% url 'admin:index' %}">Админ-панель</a>{% endif %}</div>
+    </div>
+  </footer>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

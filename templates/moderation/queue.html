@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load feedback_tags %}
+{% block title %}Модерация{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="page-head"><div><h1>Модерация</h1><p>Сначала самые старые — чтобы никто не ждал ответа слишком долго.</p></div></div>
+    <div class="tabs">{% for value, label, n in tabs %}<a href="?status={{ value }}" {% if current == value %}class="active"{% endif %}>{{ label }} · {{ n }}</a>{% endfor %}<a href="?status=all" {% if current == 'all' %}class="active"{% endif %}>Все</a></div>
+    <div class="detail-layout">
+      <div class="card">
+        {% if suggestions %}
+        <form method="post" action="{% url 'feedback:bulk_publish' %}">{% csrf_token %}
+          {% if current == "pending" %}<div class="card-head"><span class="small muted">Отметьте корректные предложения и опубликуйте разом</span><button class="btn btn-primary btn-sm" type="submit">Опубликовать отмеченные</button></div>{% endif %}
+          <div class="table-wrap"><table class="table">
+            <thead><tr>{% if current == "pending" %}<th class="check-col"></th>{% endif %}<th>Предложение</th><th>Автор</th><th>Статус</th><th>Голоса</th><th>Дата</th></tr></thead>
+            <tbody>{% for s in suggestions %}
+              <tr>
+                {% if current == "pending" %}<td class="check-col"><input type="checkbox" name="ids" value="{{ s.pk }}" aria-label="Выбрать"></td>{% endif %}
+                <td><a href="{{ s.get_absolute_url }}"><strong>{{ s.title }}</strong></a><div class="small muted">{{ s.category.icon }} {{ s.category.name }} · 💬 {{ s.comments_total }}</div></td>
+                <td>{{ s.author|display_name }}{% if s.is_anonymous %} <span class="badge badge-muted">аноним</span>{% endif %}</td>
+                <td><span class="badge {{ s.status|status_class }}">{{ s.get_status_display }}</span></td>
+                <td>{{ s.votes_count }}</td>
+                <td class="nowrap">{{ s.created_at|date:"d.m.Y H:i" }}</td>
+              </tr>
+            {% endfor %}</tbody>
+          </table></div>
+        </form>
+        {% include "partials/pagination.html" %}
+        {% else %}<div class="empty"><h3>Пусто</h3><p>{% if current == "pending" %}Все предложения проверены 🎉{% else %}В этом статусе предложений нет.{% endif %}</p></div>{% endif %}
+      </div>
+      <div class="grid" style="align-content:start">
+      {% if reports_open %}
+      <div class="card">
+        <div class="card-head"><h3>Жалобы на комментарии · {{ reports_open|length }}</h3></div>
+        <ul class="timeline">{% for r in reports_open %}<li><div class="when">{{ r.created_at|date:"d.m H:i" }}</div><div class="what"><a href="{{ r.comment.suggestion.get_absolute_url }}#c{{ r.comment_id }}">«{{ r.comment.body|truncatechars:50 }}»</a></div><div class="small muted">Причина: {{ r.reason }}</div></li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+      <div class="card">
+        <div class="card-head"><h3>Последние решения</h3></div>
+        {% if recent %}<ul class="timeline">{% for h in recent %}<li><div class="when">{{ h.created_at|date:"d.m H:i" }} · {{ h.actor|display_name }}</div><div class="what"><a href="{{ h.suggestion.get_absolute_url }}">{{ h.suggestion.title|truncatechars:45 }}</a></div><div class="small muted">{{ h.get_old_status_display }} → {{ h.get_new_status_display }}</div></li>{% endfor %}</ul>
+        {% else %}<div class="empty small">Решений пока не было.</div>{% endif %}
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

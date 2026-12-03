@@ -1,0 +1,13 @@
+{% load feedback_tags %}<article class="idea">
+  <div>{% include "partials/vote.html" with s=s %}</div>
+  <div>
+    <h3><a href="{{ s.get_absolute_url }}">{{ s.title }}</a></h3>
+    <p>{{ s.body|truncatechars:170 }}</p>
+    <div class="meta">
+      <a class="cat-pill" href="{% url 'feedback:list' %}?category={{ s.category.slug }}">{{ s.category.icon }} {{ s.category.name }}</a>
+      <span class="badge {{ s.status|status_class }}">{{ s.get_status_display }}</span>
+      <span>{{ s.author_display }}</span><span>{{ s.created_at|date:"d.m.Y" }}</span>
+      {% if s.comments_total is not None %}<span>💬 {{ s.comments_total }}</span>{% endif %}
+    </div>
+  </div>
+</article>

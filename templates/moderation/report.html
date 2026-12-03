@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Отчёт{% endblock %}
+{% block content %}
+<div class="page"><div class="container">
+  <div class="page-head"><div><h1>Отчёт: {{ r.label }}</h1><p>{{ r.start|date:"d.m.Y" }} – {{ r.end|date:"d.m.Y" }}. Авторы анонимных предложений в отчёте не раскрываются.</p></div>
+    <a class="btn btn-primary" href="?period={{ r.period }}&format=xlsx">Выгрузить в Excel</a></div>
+  <div class="tabs">{% for value, label in periods %}<a href="?period={{ value }}" {% if r.period == value %}class="active"{% endif %}>{{ label }}</a>{% endfor %}</div>
+  <div class="grid grid-4" style="margin-bottom:1.5rem">
+    <div class="card stat"><div class="stat-value">{{ r.total }}</div><div class="stat-label">подано</div></div>
+    <div class="card stat"><div class="stat-value">{{ r.implemented }}</div><div class="stat-label">реализовано</div></div>
+    <div class="card stat"><div class="stat-value">{{ r.rejected }}</div><div class="stat-label">отклонено</div></div>
+    <div class="card stat"><div class="stat-value">{{ r.votes }}</div><div class="stat-label">голосов</div></div>
+  </div>
+  <div class="grid grid-3">
+    {% include "moderation/report_table.html" with title="По категориям" rows=r.by_category %}
+    {% include "moderation/report_table.html" with title="По специальностям" rows=r.by_specialty %}
+    {% include "moderation/report_table.html" with title="По учебным группам" rows=r.by_group %}
+  </div>
+</div></div>
+{% endblock %}

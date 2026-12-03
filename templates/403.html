@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Доступ запрещён{% endblock %}
+{% block content %}
+<div class="page"><div class="container"><div class="error-page">
+  <div class="error-code">403</div>
+  <h1>Доступ запрещён</h1>
+  <p class="muted">{% if message %}{{ message }}{% else %}У вас нет прав для просмотра этой страницы.{% endif %}</p>
+  <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="{% url 'feedback:home' %}">На главную</a>{% if user.is_authenticated %}<a class="btn btn-secondary" href="{% url 'feedback:mine' %}">Мои предложения</a>{% endif %}</div>
+</div></div></div>
+{% endblock %}

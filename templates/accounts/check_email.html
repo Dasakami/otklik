@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Подтвердите почту{% endblock %}
+{% block content %}
+<div class="page"><div class="container">
+  <div class="card form-card" style="margin-inline:auto; max-width:480px"><div class="card-body">
+    <h1>Подтвердите почту</h1>
+    <p>Мы отправили письмо на <strong>{{ email }}</strong>. Перейдите по ссылке из письма, чтобы активировать аккаунт.</p>
+    <p class="muted small">Пока почта не подтверждена, войти нельзя. Это защищает от регистрации несуществующих адресов и накрутки голосов.</p>
+    <a class="btn btn-primary" href="{% url 'accounts:login' %}">Ко входу</a>
+  </div></div>
+</div></div>
+{% endblock %}

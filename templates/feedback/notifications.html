@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<div class="page"><div class="container" style="max-width:820px">
+  <div class="page-head"><div><h1>Уведомления</h1><p>Изменения статусов ваших предложений и ответы модераторов.</p></div></div>
+  <div class="card">
+    {% for n in notifications %}
+      <div class="notice{% if n.pk in unread_ids %} unread{% endif %}">
+        <div class="small muted">{{ n.created_at|date:"d.m.Y H:i" }}{% if n.pk in unread_ids %} · <strong>новое</strong>{% endif %}</div>
+        <div>{% if n.suggestion %}<a href="{{ n.suggestion.get_absolute_url }}">{{ n.text }}</a>{% else %}{{ n.text }}{% endif %}</div>
+      </div>
+    {% empty %}<div class="empty"><h3>Уведомлений нет</h3><p>Когда модератор изменит статус вашего предложения, вы увидите это здесь.</p></div>{% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+</div></div>
+{% endblock %}

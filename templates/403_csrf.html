@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Сессия устарела{% endblock %}
+{% block content %}
+<div class="page"><div class="container"><div class="error-page">
+  <div class="error-code">403</div>
+  <h1>Сессия формы устарела</h1>
+  <p class="muted">Не удалось подтвердить отправку формы (CSRF-защита). Обновите страницу и попробуйте ещё раз.</p>
+  <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="{% url 'feedback:home' %}">На главную</a></div>
+</div></div></div>
+{% endblock %}

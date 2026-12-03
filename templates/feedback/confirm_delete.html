@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Удаление предложения{% endblock %}
+{% block content %}
+<div class="page"><div class="container"><div class="card form-card" style="margin-inline:auto"><div class="card-body">
+  <h1>Удалить предложение?</h1>
+  <p>«<strong>{{ suggestion.title }}</strong>» будет удалено без возможности восстановления.</p>
+  <form method="post">{% csrf_token %}<div class="form-actions"><button class="btn btn-danger" type="submit">Да, удалить</button><a class="btn btn-ghost" href="{{ suggestion.get_absolute_url }}">Отмена</a></div></form>
+</div></div></div></div>
+{% endblock %}

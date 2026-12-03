@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Идеи{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="page-head">
+      <div><h1>Идеи и предложения</h1><p>Найдено: {{ paginator.count }}</p></div>
+      <a class="btn btn-primary" href="{% url 'feedback:create' %}">+ Предложить идею</a>
+    </div>
+    <div class="card">
+      <form method="get" class="filters" style="grid-template-columns: 2fr 1.3fr 1fr 1fr auto">
+        {% for field in filter_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+        <div class="btn-row"><button class="btn btn-primary" type="submit">Найти</button>{% if query_string %}<a class="btn btn-ghost" href="{% url 'feedback:list' %}">Сбросить</a>{% endif %}</div>
+      </form>
+      {% for s in suggestions %}{% include "partials/idea.html" %}{% empty %}
+        <div class="empty"><h3>Ничего не найдено</h3><p>Возможно, такую идею ещё никто не предлагал — станьте первым!</p><a class="btn btn-primary" href="{% url 'feedback:create' %}">Предложить</a></div>
+      {% endfor %}
+      {% include "partials/pagination.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

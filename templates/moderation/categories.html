@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Категории{% endblock %}
+{% block content %}
+<div class="page"><div class="container">
+  <div class="page-head"><div><h1>Категории</h1><p>Темы, по которым принимаются предложения.</p></div><a class="btn btn-primary" href="{% url 'feedback:category_create' %}">+ Категория</a></div>
+  <div class="card"><div class="table-wrap"><table class="table">
+    <thead><tr><th></th><th>Название</th><th>Описание</th><th>Предложений</th><th>Приём</th><th></th></tr></thead>
+    <tbody>{% for c in categories %}
+      <tr><td style="font-size:1.4rem">{{ c.icon }}</td><td><strong>{{ c.name }}</strong></td><td class="muted small">{{ c.description|default:"—" }}</td><td>{{ c.total }}</td>
+      <td>{% if c.is_active %}<span class="badge badge-ok">открыт</span>{% else %}<span class="badge badge-muted">закрыт</span>{% endif %}</td>
+      <td class="actions"><a class="btn btn-ghost btn-sm" href="{% url 'feedback:category_edit' c.pk %}">Изменить</a><a class="btn btn-ghost btn-sm" href="{% url 'feedback:category_delete' c.pk %}">Удалить</a></td></tr>
+    {% empty %}<tr><td colspan="6" class="empty">Категорий пока нет.</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div></div>
+{% endblock %}

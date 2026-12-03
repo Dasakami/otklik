@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="card form-card wide" style="margin-inline:auto">
+      <div class="card-body">
+        <h1>Регистрация</h1>
+        <p class="muted">После регистрации вы сможете предлагать идеи, голосовать и обсуждать.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="grid grid-2" style="gap:0 1.25rem">
+            <div>{% include "partials/field.html" with field=form.first_name %}</div>
+            <div>{% include "partials/field.html" with field=form.last_name %}</div>
+          </div>
+          {% include "partials/field.html" with field=form.username %}
+          {% include "partials/field.html" with field=form.email %}
+          <div class="grid grid-3" style="gap:0 1.25rem">
+            <div>{% include "partials/field.html" with field=form.specialty %}</div>
+            <div>{% include "partials/field.html" with field=form.course %}</div>
+            <div>{% include "partials/field.html" with field=form.group_name %}</div>
+          </div>
+          <div class="grid grid-2" style="gap:0 1.25rem">
+            <div>{% include "partials/field.html" with field=form.password1 %}</div>
+            <div>{% include "partials/field.html" with field=form.password2 %}</div>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary btn-lg" type="submit">Создать аккаунт</button></div>
+        </form>
+        <p class="muted small" style="margin:1.4rem 0 0">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

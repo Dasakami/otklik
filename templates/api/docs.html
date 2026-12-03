@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}REST API{% endblock %}
+{% block content %}
+{% with base=request.scheme|add:"://"|add:request.get_host %}
+<div class="page docs"><div class="container" style="max-width:900px">
+  <div class="page-head"><div><h1>REST API</h1><p>Категории, предложения, голоса, комментарии, модерация и статистика в JSON. Права — как на сайте.</p></div></div>
+  <div class="card card-body">
+    <h2 style="margin-top:0">Аутентификация</h2>
+    <p>Чтение категорий и опубликованных предложений доступно без входа. Остальное — с токеном в заголовке <code>Authorization: Token &lt;токен&gt;</code> (или сессией браузера).</p>
+<pre>curl -X POST {{ base }}/api/auth/token/ -d "username=azamat" -d "password=demo12345"
+{"token": "9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b"}</pre>
+  </div>
+  <div class="card card-body" style="margin-top:1.25rem">
+    <h2 style="margin-top:0">Методы</h2>
+    <div class="endpoint"><h3><span class="method m-get">GET</span><code>/api/categories/</code> — категории</h3><p class="small muted">Доступ: все.</p>
+<pre>[{"id": 1, "name": "Учебный процесс", "slug": "учебный-процесс", "icon": "📚", "description": "…", "is_active": true}]</pre></div>
+    <div class="endpoint"><h3><span class="method m-get">GET</span><code>/api/suggestions/</code> — предложения</h3>
+      <p class="small muted">Аноним видит опубликованные, пользователь — ещё и свои, модератор — все. Фильтры: <code>?category=&lt;slug&gt;</code>, <code>?status=</code>, <code>?ordering=popular|new</code>, <code>?mine=1</code>.</p>
+<pre>{"count": 1, "next": null, "previous": null, "results": [{
+  "id": 7, "title": "Розетки у каждой парты в читальном зале", "body": "…",
+  "category": "кампус", "author": "Азамат Токтосунов", "is_anonymous": false,
+  "status": "planned", "rejection_reason": "", "votes_count": 14, "has_voted": true,
+  "created_at": "2026-11-02T10:11:00+06:00", "updated_at": "…"
+}]}</pre></div>
+    <div class="endpoint"><h3><span class="method m-post">POST</span><code>/api/suggestions/</code> — отправить предложение</h3>
+      <p class="small muted">Авторизованные. Заголовок ≥ 10 символов, текст ≥ 30, без дублей, не больше 5 в сутки. Статус — «на модерации». Код 201, ошибки — 400.</p>
+<pre>{"category": "кампус", "title": "Питьевые фонтанчики на этажах", "body": "Сейчас воду можно купить только в автомате…", "is_anonymous": false}</pre></div>
+    <div class="endpoint"><h3><span class="method m-get">GET</span><code>/api/suggestions/&lt;id&gt;/</code> — одно предложение</h3><p class="small muted">Неопубликованное чужое — 404.</p></div>
+    <div class="endpoint"><h3><span class="method m-post">POST</span><code>/api/suggestions/&lt;id&gt;/vote/</code> — поставить или снять голос</h3>
+<pre>{"voted": true, "votes_count": 15}</pre><p class="small muted">Только для опубликованных и ещё не реализованных идей, иначе 400.</p></div>
+    <div class="endpoint"><h3><span class="method m-get">GET</span> <span class="method m-post">POST</span><code>/api/suggestions/&lt;id&gt;/comments/</code> — комментарии</h3>
+      <p class="small muted">POST: <code>{"body": "Поддерживаю!"}</code>. Модератор может добавить <code>"official": true</code>.</p></div>
+    <div class="endpoint"><h3><span class="method m-post">POST</span><code>/api/suggestions/&lt;id&gt;/status/</code> — модерация</h3>
+      <p class="small muted">Только модераторы (иначе 403). Разрешены переходы: на модерации → опубликовано / отклонено; опубликовано → запланировано / в работе / реализовано / отклонено и т. д. Для отклонения причина обязательна.</p>
+<pre>{"status": "rejected", "note": "Дублирует предложение №7"}</pre></div>
+    <div class="endpoint"><h3><span class="method m-get">GET</span><code>/api/stats/</code> — аналитика</h3><p class="small muted">Только модераторы.</p>
+<pre>{"total": 24, "pending": 3, "implemented": 4, "votes": 96, "comments": 31, "approval_rate": 86,
+ "avg_moderation_hours": 7.5, "by_status": {"pending": 3, "published": 9, …},
+ "by_category": [{"category": "кампус", "total": 7, "implemented": 2, "votes": 35}],
+ "weekly": [{"week": "2026-11-23", "count": 5}]}</pre></div>
+    <div class="endpoint"><h3><span class="method m-get">GET</span><code>/api/me/</code> — текущий пользователь</h3>
+<pre>{"username": "azamat", "full_name": "Азамат Токтосунов", "is_moderator": false, "suggestions": 4, "votes": 9}</pre></div>
+  </div>
+  <div class="card card-body" style="margin-top:1.25rem">
+    <h2 style="margin-top:0">Коды ответов</h2>
+    <div class="table-wrap"><table class="table">
+      <tr><td><code>200 / 201</code></td><td>Успех</td></tr>
+      <tr><td><code>400</code></td><td>Ошибка валидации (дубль, лимит, недопустимый переход статуса…)</td></tr>
+      <tr><td><code>401</code></td><td>Нужен вход</td></tr>
+      <tr><td><code>403</code></td><td>Действие только для модераторов</td></tr>
+      <tr><td><code>404</code></td><td>Не найдено или недоступно</td></tr>
+    </table></div>
+  </div>
+</div></div>
+{% endwith %}
+{% endblock %}

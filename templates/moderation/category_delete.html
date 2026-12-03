@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Удаление категории{% endblock %}
+{% block content %}
+<div class="page"><div class="container"><div class="card form-card" style="margin-inline:auto"><div class="card-body">
+  <h1>Удалить категорию «{{ category.name }}»?</h1>
+  {% if category.suggestions.exists %}<div class="alert alert-warning"><span>В категории есть предложения ({{ category.suggestions.count }}). Удалить её нельзя — отключите приём предложений.</span></div>{% endif %}
+  <form method="post">{% csrf_token %}<div class="form-actions">{% if not category.suggestions.exists %}<button class="btn btn-danger" type="submit">Да, удалить</button>{% endif %}<a class="btn btn-ghost" href="{% url 'feedback:categories' %}">Назад</a></div></form>
+</div></div></div></div>
+{% endblock %}

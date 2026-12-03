@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load feedback_tags %}
+{% block title %}Аналитика{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="page-head"><div><h1>Аналитика</h1><p>Что предлагают, что поддерживают и как быстро идёт модерация.</p></div><a class="btn btn-secondary" href="{% url 'feedback:report' %}">Отчёты за период</a></div>
+    <div class="grid grid-4" style="margin-bottom:1.5rem">
+      <div class="card stat"><div class="stat-value">{{ a.total }}</div><div class="stat-label">всего предложений</div></div>
+      <div class="card stat"><div class="stat-value">{{ a.pending }}</div><div class="stat-label">ждут модерации</div></div>
+      <div class="card stat"><div class="stat-value">{{ a.approval_rate }}%</div><div class="stat-label">одобрено после модерации</div></div>
+      <div class="card stat"><div class="stat-value">{% if a.avg_moderation_hours is not None %}{{ a.avg_moderation_hours }} ч{% else %}—{% endif %}</div><div class="stat-label">среднее время модерации</div></div>
+    </div>
+    <div class="grid grid-2" style="margin-bottom:1.5rem">
+      <div class="card">
+        <div class="card-head"><h3>По статусам</h3></div>
+        <div class="bar-chart">{% for value, label, n, pct in a.statuses %}
+          <div class="bar-row"><span><span class="badge {{ value|status_class }}">{{ label }}</span></span><div class="bar-track"><div class="bar-fill{% if value == 'implemented' or value == 'planned' or value == 'in_progress' %} gold{% endif %}" style="width: {{ pct|floatformat:'1u' }}%"></div></div><span class="num">{{ n }}</span></div>
+        {% endfor %}</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Новые предложения по неделям</h3><span class="small muted">последние 12 недель</span></div>
+        {% if a.weeks %}<div class="columns">{% for week, n, pct in a.weeks %}<div class="col"><b>{{ n }}</b><i style="height: {{ pct|floatformat:'1u' }}%"></i><span>{{ week|date:"d.m" }}</span></div>{% endfor %}</div>
+        {% else %}<div class="empty small">Нет данных за период.</div>{% endif %}
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:1.5rem">
+      <div class="card-head"><h3>Категории</h3></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Категория</th><th style="width:35%">Предложений</th><th>Опубликовано</th><th>Реализовано</th><th>Голосов</th></tr></thead>
+        <tbody>{% for c, pct in a.categories %}
+          <tr><td>{{ c.icon }} <strong>{{ c.name }}</strong></td>
+          <td><div style="display:flex;gap:.6rem;align-items:center"><div class="bar-track" style="flex:1"><div class="bar-fill" style="width: {{ pct|floatformat:'1u' }}%"></div></div><b>{{ c.total }}</b></div></td>
+          <td>{{ c.published }}</td><td>{{ c.implemented }}</td><td>{{ c.votes }}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>🏆 Самые поддерживаемые идеи</h3><span class="small muted">голосов всего: {{ a.votes }}, комментариев: {{ a.comments }}</span></div>
+      {% for s in a.top %}{% include "partials/idea.html" %}{% empty %}<div class="empty small">Нет опубликованных идей.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

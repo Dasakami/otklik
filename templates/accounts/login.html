@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="card form-card" style="margin-inline:auto; max-width:460px">
+      <div class="card-body">
+        <h1>Вход</h1>
+        <p class="muted">Войдите, чтобы предлагать идеи, голосовать и комментировать.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form.html" %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="form-actions"><button class="btn btn-primary btn-block" type="submit">Войти</button></div>
+        </form>
+        <p class="center small" style="margin:1rem 0 0"><a href="{% url 'accounts:password_reset' %}">Забыли пароль?</a></p>
+        <p class="center muted small" style="margin:.6rem 0 0">Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрируйтесь</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

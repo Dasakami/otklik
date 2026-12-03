@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load feedback_tags %}
+{% block title %}Ваши идеи меняют всё вокруг{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow">Платформа обратной связи</span>
+      <h1>Ваши идеи <em>меняют</em> всё вокруг</h1>
+      <p class="lead">Предложите улучшение, поддержите идеи других голосом и следите, как модераторы берут их в работу. Каждое предложение получает ответ.</p>
+      <div class="btn-row">
+        <a class="btn btn-gold btn-lg" href="{% url 'feedback:create' %}">Предложить идею</a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'feedback:list' %}">Смотреть идеи</a>
+      </div>
+    </div>
+    <div class="card" style="color:var(--ink)">
+      <div class="card-head"><h3>🔥 Популярное сейчас</h3><a href="{% url 'feedback:list' %}">Все →</a></div>
+      {% for s in top %}{% include "partials/idea.html" %}{% empty %}<div class="empty small">Пока нет опубликованных идей.</div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="container">
+    <div><strong>{{ stats.total }}</strong><span>опубликованных идей</span></div>
+    <div><strong>{{ stats.votes }}</strong><span>{{ stats.votes|plural_ru:"голос отдан,голоса отдано,голосов отдано" }}</span></div>
+    <div><strong>{{ stats.implemented }}</strong><span>уже реализовано</span></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-title"><h2>Категории</h2><p>Выберите тему — так предложение быстрее попадёт к нужным людям.</p></div>
+    <div class="cat-grid">
+      {% for c in categories %}
+        <a class="card cat-card" href="{{ c.get_absolute_url }}"><span class="ico">{{ c.icon }}</span><div><strong>{{ c.name }}</strong><span>{{ c.n }} {{ c.n|plural_ru:"идея,идеи,идей" }}</span></div></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--cream-200)">
+  <div class="container">
+    <div class="section-title"><h2>Как это работает</h2></div>
+    <div class="grid grid-4">
+      <div class="card card-body step"><div class="step-num">1</div><h3>Предложите</h3><p>Опишите проблему и решение. Можно скрыть имя от других участников.</p></div>
+      <div class="card card-body step"><div class="step-num">2</div><h3>Модерация</h3><p>Модератор проверяет предложение и публикует его или объясняет причину отказа.</p></div>
+      <div class="card card-body step"><div class="step-num">3</div><h3>Голосование</h3><p>Участники поддерживают идеи голосами и обсуждают их в комментариях.</p></div>
+      <div class="card card-body step"><div class="step-num">4</div><h3>Реализация</h3><p>Популярные идеи планируют и воплощают — статус и официальный ответ видны всем.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if implemented %}
+<section class="section">
+  <div class="container">
+    <div class="section-title"><h2>✅ Недавно реализовано</h2></div>
+    <div class="card">{% for s in implemented %}{% include "partials/idea.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
