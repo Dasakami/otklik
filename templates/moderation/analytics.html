@@ -29,7 +29,7 @@
       <div class="table-wrap"><table class="table">
         <thead><tr><th>Категория</th><th style="width:35%">Предложений</th><th>Опубликовано</th><th>Реализовано</th><th>Голосов</th></tr></thead>
         <tbody>{% for c, pct in a.categories %}
-          <tr><td>{{ c.icon }} <strong>{{ c.name }}</strong></td>
+          <tr><td><strong>{{ c.name }}</strong></td>
           <td><div style="display:flex;gap:.6rem;align-items:center"><div class="bar-track" style="flex:1"><div class="bar-fill" style="width: {{ pct|floatformat:'1u' }}%"></div></div><b>{{ c.total }}</b></div></td>
           <td>{{ c.published }}</td><td>{{ c.implemented }}</td><td>{{ c.votes }}</td></tr>
         {% endfor %}</tbody>

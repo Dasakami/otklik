@@ -14,7 +14,7 @@
             <div style="flex:1">
               <h1 style="font-size:1.9rem">{{ s.title }}</h1>
               <div style="display:flex;gap:.5rem .9rem;flex-wrap:wrap;font-size:.88rem;color:var(--muted)">
-                <span class="cat-pill">{{ s.category.icon }} {{ s.category.name }}</span>
+                <span class="cat-pill">{% cat_icon s.category %}{{ s.category.name }}</span>
                 <span class="badge {{ s.status|status_class }}">{{ s.get_status_display }}</span>
                 <span>{{ s.author_display }}{% if is_moderator and s.is_anonymous and s.author %} <span class="muted">(скрыт: @{{ s.author.username }})</span>{% endif %}</span>
                 <span>{{ s.created_at|date:"d.m.Y H:i" }}</span>

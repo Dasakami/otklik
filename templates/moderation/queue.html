@@ -16,7 +16,7 @@
             <tbody>{% for s in suggestions %}
               <tr>
                 {% if current == "pending" %}<td class="check-col"><input type="checkbox" name="ids" value="{{ s.pk }}" aria-label="Выбрать"></td>{% endif %}
-                <td><a href="{{ s.get_absolute_url }}"><strong>{{ s.title }}</strong></a><div class="small muted">{{ s.category.icon }} {{ s.category.name }} · 💬 {{ s.comments_total }}</div></td>
+                <td><a href="{{ s.get_absolute_url }}"><strong>{{ s.title }}</strong></a><div class="small muted">{{ s.category.name }} · {{ s.comments_total }} комм.</div></td>
                 <td>{{ s.author|display_name }}{% if s.is_anonymous %} <span class="badge badge-muted">аноним</span>{% endif %}</td>
                 <td><span class="badge {{ s.status|status_class }}">{{ s.get_status_display }}</span></td>
                 <td>{{ s.votes_count }}</td>
@@ -26,7 +26,7 @@
           </table></div>
         </form>
         {% include "partials/pagination.html" %}
-        {% else %}<div class="empty"><h3>Пусто</h3><p>{% if current == "pending" %}Все предложения проверены 🎉{% else %}В этом статусе предложений нет.{% endif %}</p></div>{% endif %}
+        {% else %}<div class="empty"><h3>Пусто</h3><p>{% if current == "pending" %}Все предложения проверены.{% else %}В этом статусе предложений нет.{% endif %}</p></div>{% endif %}
       </div>
       <div class="grid" style="align-content:start">
       {% if reports_open %}

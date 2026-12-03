@@ -8,7 +8,7 @@
       <a class="btn btn-primary" href="{% url 'feedback:create' %}">+ Предложить идею</a>
     </div>
     <div class="card">
-      <form method="get" class="filters" style="grid-template-columns: 2fr 1.3fr 1fr 1fr auto">
+      <form method="get" class="filters">
         {% for field in filter_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
         <div class="btn-row"><button class="btn btn-primary" type="submit">Найти</button>{% if query_string %}<a class="btn btn-ghost" href="{% url 'feedback:list' %}">Сбросить</a>{% endif %}</div>
       </form>

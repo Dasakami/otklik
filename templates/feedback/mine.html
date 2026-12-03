@@ -20,7 +20,7 @@
       </div>
       <div class="card">
         <div class="card-head"><h3>Вы поддержали</h3></div>
-        {% if voted_suggestions %}<ul class="timeline">{% for s in voted_suggestions %}<li><div class="when">{{ s.category.icon }} {{ s.category.name }} · {{ s.votes_count }} {{ s.votes_count|plural_ru:"голос,голоса,голосов" }}</div><div class="what"><a href="{{ s.get_absolute_url }}">{{ s.title }}</a></div></li>{% endfor %}</ul>
+        {% if voted_suggestions %}<ul class="timeline">{% for s in voted_suggestions %}<li><div class="when">{{ s.category.name }} · {{ s.votes_count }} {{ s.votes_count|plural_ru:"голос,голоса,голосов" }}</div><div class="what"><a href="{{ s.get_absolute_url }}">{{ s.title }}</a></div></li>{% endfor %}</ul>
         {% else %}<div class="empty small">Вы пока ни за что не голосовали. <a href="{% url 'feedback:list' %}">Посмотреть идеи</a></div>{% endif %}
       </div>
     </div>
